@@ -1,0 +1,410 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>VIDACASH — Panel de Administración Interno</title>
+    <link rel="stylesheet" href="admin-styles.css">
+</head>
+<body>
+
+    <!-- PANTALLA DE LOGIN -->
+    <div id="login-screen" class="show">
+        <div class="login-box">
+            <div class="login-brand">
+                <img src="vida_cash-10_1.png"  alt="VidaCash" class="login-logo-img">
+                <div class="login-brand-sub">Panel de Administración</div>
+            </div>
+            <div class="login-field">
+                <label class="login-label" for="login-usuario">Usuario</label>
+                <input type="text" id="login-usuario" class="login-input" placeholder="Introduce tu usuario" autocomplete="username">
+            </div>
+            <div class="login-field">
+                <label class="login-label" for="login-password">Contraseña</label>
+                <input type="password" id="login-password" class="login-input" placeholder="Introduce tu contraseña" autocomplete="current-password">
+            </div>
+            <div id="login-error" class="login-error">Usuario o contraseña incorrectos.</div>
+            <button class="btn-login" onclick="intentarLogin()">Iniciar sesión</button>
+        </div>
+    </div>
+
+    <!-- MODAL DE PERFIL -->
+    <div id="modal-perfil" onclick="if(event.target===this) cerrarModalPerfil()">
+        <div class="modal-perfil-content">
+            <div class="modal-perfil-header">
+                <div class="modal-perfil-avatar" id="mperfil-avatar">A</div>
+                <div class="modal-perfil-info">
+                    <div class="modal-perfil-name" id="mperfil-nombre">—</div>
+                    <div class="modal-perfil-role" id="mperfil-rol">—</div>
+                </div>
+            </div>
+            <div class="modal-perfil-body">
+                <div class="modal-perfil-detail">
+                    <span class="modal-perfil-detail-label">Usuario</span>
+                    <span class="modal-perfil-detail-value" id="mperfil-usuario">—</span>
+                </div>
+                <div class="modal-perfil-detail">
+                    <span class="modal-perfil-detail-label">Contraseña</span>
+                    <span class="modal-perfil-detail-value" id="mperfil-password">—</span>
+                </div>
+                <button class="btn-cerrar-sesion" onclick="cerrarSesion()">✕ Cerrar sesión</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="admin-container">
+        
+        <!-- ASIDE -->
+        <aside class="sidebar">
+            <div class="brand">
+                <img src="vida_cash-10_1.png"  alt="VidaCash" class="sidebar-logo-img">
+                <div class="brand-sub">ADMINISTRADOR</div>
+            </div>
+            
+            <nav class="sidebar-menu">
+                <button id="menu-btn-inicio" class="menu-item active" onclick="cambiarSeccion('sec-inicio', this)">
+                    <span class="menu-icon">▣</span> Inicio
+                </button>
+                <button id="menu-btn-solicitudes" class="menu-item" onclick="cambiarSeccion('sec-solicitudes', this)">
+                    <span class="menu-icon">✎</span> Solicitudes
+                </button>
+                <button id="menu-btn-docentes" class="menu-item" onclick="cambiarSeccion('sec-docentes', this)">
+                    <span class="menu-icon">☻</span> Docentes
+                </button>
+                <button id="menu-btn-scoring" class="menu-item" onclick="cambiarSeccion('sec-scoring', this)">
+                    <span class="menu-icon">⚠</span> Revisión
+                </button>
+                <button id="menu-btn-ficha" class="menu-item" onclick="cambiarSeccion('sec-ficha', this)">
+                    <span class="menu-icon">☰</span> Ficha Mensual
+                </button>
+                <button id="menu-btn-atencion" class="menu-item" onclick="cambiarSeccion('sec-atencion', this)">
+                    <span class="menu-icon">✉</span> Atención al cliente
+                </button>
+                <button id="menu-btn-admin" class="menu-item" style="display:none" onclick="cambiarSeccion('sec-admin', this)">
+                    <span class="menu-icon"><strong>🛡</strong></span> Admin
+                </button>
+            </nav>
+            
+            <div class="sidebar-footer" onclick="abrirModalPerfil()">
+                <div class="admin-profile">
+                    <div class="avatar" id="sidebar-avatar">A</div>
+                    <div class="profile-info">
+                        <span class="p-name" id="sidebar-nombre">—</span>
+                        <span class="p-role" id="sidebar-rol">—</span>
+                    </div>
+                </div>
+            </div>
+        </aside>
+
+        <main class="main-content">
+            
+            <!-- GENERAL -->
+            <section id="sec-inicio" class="admin-section active">
+                <div class="section-header">
+                    <h1>Resumen General</h1>
+                    <p>Métricas de control de fondos y flujo operativo reciente.</p>
+                </div>
+                
+                <div class="kpi-grid">
+                    <div class="kpi-card-admin shadow-sm">
+                        <h3>Solicitudes Totales</h3>
+                        <div class="kpi-value primary" id="kpi-totales">0</div>
+                    </div>
+                    <div class="kpi-card-admin shadow-sm">
+                        <h3>Total solicitado</h3>
+                        <div class="kpi-value success" id="kpi-aprobadas">L 0</div>
+                    </div>
+                    <div class="kpi-card-admin shadow-sm">
+                        <h3>Total a recibir</h3>
+                        <div class="kpi-value warning" id="kpi-pendientes">L 0</div>
+                    </div>
+                </div>
+
+                <div class="dashboard-block shadow-sm mt-2">
+                    <h2>Solicitudes Recientes</h2>
+                    <div class="table-container mt-1">
+                        <table class="admin-table">
+                            <thead>
+                                <tr>
+                                    <th>Solicitante</th>
+                                    <th>Fecha</th>
+                                    <th>Importe</th>
+                                    <th>Total a devolver</th>
+                                    <th>Plazo / Cuota</th>
+                                    <th>Estado</th>
+                                </tr>
+                            </thead>
+                            <tbody id="tabla-recientes-body">
+                                </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- SOLICITUDES -->
+            <section id="sec-solicitudes" class="admin-section">
+                <div class="section-header">
+                    <h1>Gestión de Solicitudes</h1>
+                    <p>Historial y auditoría operacional de adelantos de nómina.</p>
+                </div>
+
+                <div class="filtro-fecha-wrapper mb-2">
+                    <div class="filtro-fecha-group">
+                        <label class="filtro-fecha-label">Mes</label>
+                        <select id="filtro-mes" class="filtro-select" onchange="renderizarSeccionSolicitudes()">
+                            <option value="">Todos</option>
+                            <option value="0">Enero</option>
+                            <option value="1">Febrero</option>
+                            <option value="2">Marzo</option>
+                            <option value="3">Abril</option>
+                            <option value="4">Mayo</option>
+                            <option value="5">Junio</option>
+                            <option value="6">Julio</option>
+                            <option value="7">Agosto</option>
+                            <option value="8">Septiembre</option>
+                            <option value="9">Octubre</option>
+                            <option value="10">Noviembre</option>
+                            <option value="11">Diciembre</option>
+                        </select>
+                    </div>
+                    <div class="filtro-fecha-group">
+                        <label class="filtro-fecha-label">Año</label>
+                        <select id="filtro-anio" class="filtro-select" onchange="renderizarSeccionSolicitudes()">
+                        </select>
+                    </div>
+                    <button class="filtro-reset-btn" onclick="resetearFiltroFecha()" title="Ver todos los meses y años">✕ Limpiar filtro</button>
+                    <span id="filtro-fecha-badge" class="filtro-fecha-badge"></span>
+                </div>
+
+                <div class="search-bar-wrapper mb-2">
+                    <input type="text" id="buscador-solicitudes" class="search-input" placeholder="🔍  Buscar por ID o nombre…" oninput="renderizarSeccionSolicitudes()">
+                </div>
+
+                <div class="table-container shadow-sm">
+                    <table class="admin-table" id="tabla-solicitudes">
+                        <thead>
+                            <tr>
+                                <th class="sortable" data-col="nombre" data-table="solicitudes">Solicitante<span class="sort-icon"></span></th>
+                                <th class="sortable" data-col="fecha" data-table="solicitudes">Fecha<span class="sort-icon"></span></th>
+                                <th class="sortable" data-col="importe" data-table="solicitudes">Importe<span class="sort-icon"></span></th>
+                                <th>Total a devolver</th>
+                                <th class="sortable" data-col="plazo" data-table="solicitudes">Plazo / Cuota<span class="sort-icon"></span></th>
+                                <th class="sortable" data-col="estado" data-table="solicitudes">Estado<span class="sort-icon"></span></th>
+                            </tr>
+                        </thead>
+                        <tbody id="tabla-solicitudes-body">
+                            </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- DOCENTES -->
+            <section id="sec-docentes" class="admin-section">
+                <div class="section-header">
+                    <h1>Base de Datos de Docentes / Clientes</h1>
+                    <p>Verificación de cupos asignados, expedientes y legajos.</p>
+                </div>
+                
+                <div class="search-bar-wrapper mb-2">
+                    <input type="text" id="buscador-docentes" class="search-input" placeholder="🔍  Buscar por DNI o nombre…" oninput="renderizarSeccionDocentes()">
+                </div>
+
+                <div class="table-container shadow-sm">
+                    <table class="admin-table" id="tabla-docentes">
+                        <thead>
+                            <tr>
+                                <th class="sortable" data-col="dni" data-table="docentes">DNI / Identificación<span class="sort-icon"></span></th>
+                                <th class="sortable" data-col="nombre" data-table="docentes">Nombre Completo<span class="sort-icon"></span></th>
+                                <th class="sortable" data-col="cupo" data-table="docentes">Límite<span class="sort-icon"></span></th>
+                                <th>Porcentaje Prestado</th>
+                                <th>Documentación</th>
+                                <th>Historial</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tabla-docentes-body">
+                            </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- SCORING -->
+            <section id="sec-scoring" class="admin-section">
+                <div class="section-header">
+                    <h1>Solicitudes pendientes de revisión</h1>
+                    <p>Análisis predictivo de endeudamiento y cola de aprobación automatizada.</p>
+                </div>
+
+                <div class="search-bar-wrapper mb-2">
+                    <input type="text" id="buscador-revision" class="search-input" placeholder="🔍  Buscar por nombre…" oninput="renderizarScoringPendientes()">
+                </div>
+
+                <div class="dashboard-block shadow-sm mb-2">
+                    <h3 style="margin-bottom: 1rem; color: var(--brand-blue);">Cola de Revisión de Scoring (Pendientes)</h3>
+                    <div class="table-container">
+                        <table class="admin-table">
+                            <thead>
+                                <tr>
+                                    <th>Docente</th>
+                                    <th>Importe Solicitado</th>
+                                    <th>Cálculo de Cuota</th>
+                                    <th>Acción Operativa</th>
+                                </tr>
+                            </thead>
+                            <tbody id="tabla-scoring-pendientes-body">
+                                </tbody>
+                        </table>
+                    </div>
+                </div>
+                
+                <div class="dashboard-block shadow-sm">
+                    <h3>Reglas de Negocio Analíticas</h3>
+                    <ul class="scoring-rules">
+                        <li><strong>Tasa Nominal Operativa:</strong> 24.0% Anual (Fija)</li>
+                        <li><strong>Disponibilidad Mínima del Cliente requerida:</strong> L 3,000.00</li>
+                        <li><strong>Ratio Endeudamiento máximo:</strong> 45% del salario libre disponible.</li>
+                    </ul>
+                </div>
+            </section>
+
+            <!-- FICHA MENSUAL -->
+            <section id="sec-ficha" class="admin-section">
+                <div class="section-header">
+                    <h1>Ficha Mensual y Cierres</h1>
+                    <p>Reporte estático de retenciones acumuladas aplicables a la planilla del mes.</p>
+                </div>
+                
+                <div class="search-bar-wrapper mb-2">
+                    <input type="text" id="buscador-ficha" class="search-input" placeholder="🔍  Buscar por nombre o línea de deducción…" oninput="renderizarFichaResumen()">
+                </div>
+
+                <div class="dashboard-block shadow-sm">
+                    <h3 style="margin-bottom: 1rem; color: var(--brand-blue);">Resumen Mensual de Retenciones</h3>
+                    <div class="table-container">
+                        <table class="admin-table">
+                            <thead>
+                                <tr>
+                                    <th>Docente / Empleado</th>
+                                    <th>Importe Otorgado</th>
+                                    <th>Deducción Mensual (Cuota)</th>
+                                    <th>Estado de Cuenta</th>
+                                </tr>
+                            </thead>
+                            <tbody id="tabla-ficha-resumen-body">
+                                </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ATENCIÓN AL CLIENTE -->
+            <section id="sec-atencion" class="admin-section">
+                <div class="section-header">
+                    <h1>Atención al cliente</h1>
+                    <p>Correos recibidos por los ususarios.</p>
+                </div>
+
+                <div class="dashboard-block shadow-sm mb-2">
+                    <h3 style="margin-bottom: 1rem; color: var(--brand-blue);">Cola de Revisión de Correos (Pendientes)</h3>
+                    <div class="table-container">
+                        <table class="admin-table">
+                            <thead>
+                                <tr>
+                                    <th>Mail</th>
+                                    <th>Asunto</th>
+                                    <th>Mensaje</th>
+                                </tr>
+                            </thead>
+                            <tbody id="tabla-atencion-pendientes-body">
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ADMIN: REGISTRO DE ACCIONES -->
+            <section id="sec-admin" class="admin-section">
+                <div class="section-header">
+                    <h1>Registro de Acciones</h1>
+                    <p>Historial de aprobaciones y rechazos realizados por gestores y administradores.</p>
+                </div>
+                <div class="dashboard-block shadow-sm">
+                    <div id="log-acciones-container">
+                        <div class="log-empty">No hay acciones registradas todavía.</div>
+                    </div>
+                </div>
+            </section>
+
+        </main>
+    </div>
+
+    <!-- MODAL DOCUMENTOS -->
+    <div id="modal-documentos" class="modal-overlay" onclick="if(event.target===this) cerrarModalDocumentos()">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Carpeta de documentos (6)</h3>
+                <span class="modal-close" onclick="cerrarModalDocumentos()">&times;</span>
+            </div>
+            <div class="modal-body" id="lista-documentos-modal"></div>
+        </div>
+    </div>
+
+    <!-- MODAL HISTORIAL -->
+    <div id="modal-historial" class="modal-overlay" onclick="if(event.target===this) cerrarModalHistorial()">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Historial de solicitudes</h3>
+                <span class="modal-close" onclick="cerrarModalHistorial()">&times;</span>
+            </div>
+            <div class="modal-body" id="lista-historial-modal"></div>
+        </div>
+    </div>
+
+    <!-- MODAL REVISIÓN -->
+    <div id="modal-revision" class="modal-overlay" onclick="if(event.target===this) cerrarModalRevision()">
+        <div class="modal-content modal-revision-content">
+            <div class="modal-header">
+                <h3>Revisión de solicitud</h3>
+                <span class="modal-close" onclick="cerrarModalRevision()">&times;</span>
+            </div>
+            <div class="modal-body">
+                <div class="revision-grid">
+                    <div class="revision-field">
+                        <span class="revision-label">Línea de Deducción</span>
+                        <span class="revision-value" id="revision-id">—</span>
+                    </div>
+                    <div class="revision-field">
+                        <span class="revision-label">Nombre</span>
+                        <span class="revision-value" id="revision-nombre">—</span>
+                    </div>
+                    <div class="revision-field">
+                        <span class="revision-label">Correo electrónico</span>
+                        <span class="revision-value" id="revision-correo">—</span>
+                    </div>
+                    <div class="revision-field">
+                        <span class="revision-label">Importe solicitado</span>
+                        <span class="revision-value" id="revision-importe">—</span>
+                    </div>
+                    <div class="revision-field">
+                        <span class="revision-label">Plazo / Cuota</span>
+                        <span class="revision-value" id="revision-plazo">—</span>
+                    </div>
+                    <div class="revision-field">
+                        <span class="revision-label">Total a devolver</span>
+                        <span class="revision-value" id="revision-total">—</span>
+                    </div>
+                    <div class="revision-field revision-field--full revision-causa-block">
+                        <span class="revision-label">⚠ Causa del rechazo automático</span>
+                        <p class="revision-causa-text" id="revision-causa">—</p>
+                    </div>
+                </div>
+                <div class="revision-actions" id="revision-actions-btns">
+                    <button class="btn-action-approve btn-revision-approve" id="btn-rev-aprobar" onclick="accionDesdeRevision('approved')">✓ Aprobar</button>
+                    <button class="btn-action-reject btn-revision-reject"   id="btn-rev-rechazar" onclick="accionDesdeRevision('rejected')">✕ Rechazar</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="admin.js"></script>
+</body>
+</html>
